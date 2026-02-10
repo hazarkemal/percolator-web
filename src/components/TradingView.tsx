@@ -8,23 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-// Market config from devnet
-const MARKET = {
-  slab: "A7wQtRT9DhFqYho8wTVqQCDc7kYPTUXGPATiyVbZKVFs",
-  mint: "So11111111111111111111111111111111111111112",
-  oracle: "99B2bTijsU6f1GCT73HmdR7HCFFjGMBcPZY6jZ96ynrR",
-  maintenanceMargin: "5%",
-  initialMargin: "10%",
-  tradingFee: "10 bps",
-};
+import { useMarket } from "@/hooks/useMarket";
 
 export function TradingView() {
   const { publicKey, connected } = useWallet();
+  const { market, loading } = useMarket();
   const [orderSize, setOrderSize] = useState("");
   const [leverage, setLeverage] = useState("5");
   const [side, setSide] = useState<"long" | "short">("long");
-  const [price] = useState("142.50"); // Mock price
+  
+  const price = market?.price || "0.00";
 
   const handleTrade = async () => {
     if (!connected) return;
@@ -39,6 +32,10 @@ export function TradingView() {
         <div className="flex items-center gap-4">
           <h1 className="text-2xl font-bold text-emerald-400">☕ Percolator</h1>
           <span className="text-zinc-500">SOL/USD Perpetuals</span>
+          <span className="px-2 py-1 bg-yellow-600/20 text-yellow-400 text-xs rounded">
+            {market?.network || "devnet"}
+          </span>
+          {loading && <span className="text-zinc-500 text-sm animate-pulse">Loading...</span>}
         </div>
         <WalletMultiButton />
       </header>
